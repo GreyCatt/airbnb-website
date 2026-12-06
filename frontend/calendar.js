@@ -134,7 +134,7 @@ nextMonth.addEventListener('click', () => {
 
 async function loadCalendar() {
   try {
-    const response = await fetch(`/api/calendar`);
+    const response = await fetch(`${apiBaseUrl}/api/calendar`);
     if (!response.ok) throw new Error('Calendar unavailable');
     const data = await response.json();
     if (!Array.isArray(data.unavailable)) throw new Error('Calendar data invalid');

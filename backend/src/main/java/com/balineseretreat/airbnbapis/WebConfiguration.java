@@ -10,8 +10,11 @@ public class WebConfiguration implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:8080")
-                .allowedMethods("GET", "POST", "PUT", "DELETE")
+                .allowedOrigins("http://localhost:8080",
+                        "https://balineseretreat.com",
+                        "https://www.balineseretreat.com",
+                        "https://airbnb-website-wmrq.onrender.com")
+                .allowedMethods("GET", "HEAD")
                 .maxAge(3600);
     }
 }
