@@ -64,11 +64,33 @@ docker compose -f docker/compose.yaml down -v
 docker compose -f docker/compose.yaml up --build -d
 ```
 
-The API applies its database migration at startup. It does not add sample images. To seed one real property photo, replace the URL and description below with an approved photo, then run:
+The API applies its database migration at startup. It does not add sample images.
+
+## Admin API authentication
+
+All modifying API requests require `Authorization: Bearer <token>`. GET, HEAD,
+and OPTIONS remain public. An empty `ADMIN_API_TOKEN` disables API writes.
+Configured tokens must contain at least 32 characters with no surrounding whitespace.
+
+Generate a random token locally in PowerShell and copy the result into the ignored
+`docker/.env` as `ADMIN_API_TOKEN=...` (or your cloud backend's secret environment settings):
+
+```powershell
+[Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+Recreate the API container after changing the token. Keep the token private: never
+put it in frontend code, Git, URL parameters, or screenshots. Use HTTPS for remote
+admin requests. Rotate it by replacing the environment value and restarting the API.
+The website's Nginx proxy deliberately blocks writes; use the backend address directly
+for administration (localhost:3001 locally, or an SSH tunnel/private access in production).
+
+To seed one real property photo, set `$env:ADMIN_API_TOKEN` in your local shell,
+replace the URL and description below with an approved photo, then run:
 
 ```powershell
 $image = @{ slot = 'hero'; url = 'https://your-photo-url'; alt = 'Describe the actual property photo'; caption = 'Your caption'; displayOrder = 1 } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://localhost:3001/api/images -ContentType 'application/json' -Body $image
+Invoke-RestMethod -Method Post -Uri http://localhost:3001/api/images -Headers @{ Authorization = "Bearer $env:ADMIN_API_TOKEN" } -ContentType 'application/json' -Body $image
 ```
 
 Run `scripts/smoke.ps1` again after a reset or seed. Use `GET http://localhost:3001/api/images` to inspect the stored records.
