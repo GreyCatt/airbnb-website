@@ -54,7 +54,15 @@ requestAnimationFrame(requestRevealUpdate);
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
 
-const imagesApiUrl = '/api/images';
+// Local Docker serves the API on the website origin; Render hosts it separately.
+const apiBaseUrl = [
+  'balineseretreat.com',
+  'www.balineseretreat.com',
+  'airbnb-website-wmrq.onrender.com',
+].includes(window.location.hostname)
+  ? 'https://airbnb-website-api-eyu9.onrender.com'
+  : '';
+const imagesApiUrl = `${apiBaseUrl}/api/images`;
 
 function isSafeImageUrl(value) {
   try {
